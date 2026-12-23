@@ -46,8 +46,12 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 
 <style>
 #gift{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--deep);color:var(--cream)}
-#scene{flex:1 1 0;min-height:0;width:100%;display:block}
-#card{padding:20px 22px 24px;text-align:center;background:var(--red)}
+#scene{flex:1 1 0;min-height:0;width:100%;display:block;overflow:visible}
+#gift{overflow:hidden}
+/* the message waits for the 1s pause + 5s drop, then slides up */
+#card{position:relative;padding:20px 22px 24px;text-align:center;background:var(--red);animation:up .7s 6.3s cubic-bezier(.2,.8,.3,1) both}
+@keyframes up{from{transform:translateY(105%);visibility:hidden}to{transform:none;visibility:visible}}
+@keyframes show{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 #card h1{margin:0;font-size:clamp(34px,10vw,50px);line-height:1.02;text-wrap:balance}
 #card p{margin:10px auto 14px;max-width:34em}
 #again{min-height:44px;padding:0 20px;border:2px solid var(--cream);border-radius:12px;background:none;color:inherit;font-size:17px}
@@ -57,7 +61,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 @keyframes swing{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
 .bit{position:fixed;z-index:3;top:-20px;width:9px;height:15px;pointer-events:none;animation:fall 4s linear both}
 @keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
-@media(min-width:760px){#gift{flex-direction:row}#card{flex:0 0 42%;display:flex;flex-direction:column;justify-content:center;align-items:center}}
+@media(min-width:760px){#scene{overflow:hidden}#card{animation-name:show}#gift{flex-direction:row}#card{flex:0 0 42%;display:flex;flex-direction:column;justify-content:center;align-items:center}}
 </style>
 <section id="gift" hidden>
   <svg id="scene" viewBox="0 32 400 444" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cartoon of you in a helmet, grinning, abseiling down the front of Anfield while a crowd watches">
@@ -110,6 +114,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
     </g></g></g></g>
     <g id="crowd" transform="translate(0 -42)"></g>
     <g transform="translate(26 -28) rotate(-3 82 470)"><path d="M14 470v70M150 470v70" stroke="#5a3520" stroke-width="5"/><rect x="6" y="446" width="152" height="38" rx="3" fill="#fff6e6"/><text x="82" y="472" textLength="136" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Lilita One,Impact,sans-serif" font-size="19" fill="#c4122b">DON'T LOOK DOWN</text></g>
+    <g id="front"></g>
   </svg>
   <div id="card"><h1>You're abseiling down Anfield!</h1><p>That's you on the rope, and that's your actual present. If 100 taps didn't finish you off, this might. Merry Christmas from your Secret Santa.</p><button id="again" type="button">Wrap it back up</button></div>
 </section>
@@ -156,7 +161,7 @@ function reveal(party){
   setTimeout(()=>wrap.hidden=true,party?1250:0);
   if(party&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<60;i++){
     const b=document.createElement('i');b.className='bit';
-    b.style.cssText=`left:${Math.random()*100}%;background:${['#ffc93c','#fff6e6','#e0162f','#5fb4e5'][i%4]};animation-delay:${Math.random()*2}s`;
+    b.style.cssText=`left:${Math.random()*100}%;background:${['#ffc93c','#fff6e6','#e0162f','#5fb4e5'][i%4]};animation-delay:${6+Math.random()*2}s`;
     b.onanimationend=()=>b.remove();document.body.append(b);
   }
 }
@@ -201,6 +206,10 @@ $('wall').innerHTML=w;
 const skin=['#efc09c','#8a5a3c','#d99f78','#5f3c28'],kit=['#e0162f','#c4122b','#fff6e6','#e0162f'];let c='';
 for(let i=0;i<34;i++){const x=-390+i*36,y=506+(i*7%3)*8;c+=`<path d="M${x-9} ${y+8}l-9-28M${x+9} ${y+8}l9-28" stroke="${skin[i*3%4]}" stroke-width="6" stroke-linecap="round"/><path d="M${x-15} 580v-${572-y}q0-10 15-10t15 10v${572-y}z" fill="${kit[i*5%4]}"/><circle cx="${x}" cy="${y-8}" r="11" fill="${skin[i*3%4]}"/><path d="M${x-11} ${y-8}a11 11 0 0 1 22 0q-11-7-22 0z" fill="#3a2218"/>`}
 $('crowd').innerHTML=c;
+// more fans in front, seen while the message is still off screen
+c='<path d="M-20 540h440v500H-20z" fill="#3b0d10"/>';
+for(let k=0;k<9;k++)for(let i=0;i<11;i++){const x=(k%2?0:20)+i*40,y=512+k*46+(i*7+k)%3*6,s=skin[(i*3+k)%4];c+=`<path d="M${x-11} ${y+10}l-9-30M${x+11} ${y+10}l9-30" stroke="${s}" stroke-width="7" stroke-linecap="round"/><path d="M${x-18} ${y+80}v-68q0-12 18-12t18 12v68z" fill="${kit[(i*5+k*2)%4]}"/><circle cx="${x}" cy="${y-9}" r="13" fill="${s}"/><path d="M${x-13} ${y-9}a13 13 0 0 1 26 0q-13-8-26 0z" fill="#3a2218"/>`}
+$('front').innerHTML=c;
 if(PHOTO){$('photo').setAttribute('href',PHOTO);$('toon').remove()}
 if(n>=GOAL)reveal(false);else{place();paint()}
 }
